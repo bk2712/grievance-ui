@@ -1,0 +1,75 @@
+.grievance-container {
+  min-height: 100vh;
+  background: linear-gradient(120deg, #89f7fe, #66a6ff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.grievance-card {
+  background: white;
+  padding: 35px;
+  width: 420px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  text-align: center;
+}
+
+.grievance-card img {
+  width: 100px;
+  margin-bottom: 15px;
+}
+
+.grievance-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.grievance-card input,
+.grievance-card textarea {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.grievance-card textarea {
+  resize: none;
+  height: 90px;
+}
+
+.grievance-card button {
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.status-msg {
+  margin-top: 15px;
+  font-weight: bold;
+}
+.file-list {
+  margin-top: 10px;
+  text-align: left;
+}
+
+.file-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f1f5f9;
+  padding: 6px 10px;
+  border-radius: 5px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.file-item button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+}

@@ -1,14 +1,16 @@
-// src/public-portal/pages/VerifyEmail.jsx
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axiosInstance from "../../api/axiosInstance";
 import "../styles/ForgetPassword.css";
 
 const VerifyEmail = () => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!email) {
@@ -17,12 +19,27 @@ const VerifyEmail = () => {
     }
 
     setError("");
+    setLoading(true);
 
-    // TODO: Call BE API to send OTP
-    console.log("API call to send OTP to", email);
+    try {
+      await axiosInstance.post(
+        `/api/v1/user/share-otp`,
+        null,
+        {
+          params: { email }
+        }
+      );
 
-    // On success navigate to OTP page
-    navigate("/accounts/verify-otp", { state: { email } });
+      // Navigate to OTP page on success
+      navigate("/accounts/verify-otp", { state: { email } });
+    } catch (err) {
+      console.error(err);
+      setError(
+        err.response?.data?.message || "Failed to send OTP. Try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -30,6 +47,7 @@ const VerifyEmail = () => {
       <div className="modal-card">
         <h2>Verify Your Email</h2>
         <p>Enter your registered email to receive OTP</p>
+
         <form onSubmit={handleSubmit} className="modal-form">
           <input
             type="email"
@@ -37,8 +55,12 @@ const VerifyEmail = () => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
+
           {error && <span className="error">{error}</span>}
-          <button type="submit">Send OTP</button>
+
+          <button type="submit" disabled={loading}>
+            {loading ? "Sending OTP..." : "Send OTP"}
+          </button>
         </form>
       </div>
     </div>
