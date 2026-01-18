@@ -8,6 +8,8 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [openMenuId, setOpenMenuId] = useState(null);      // 🔽 menu state
+  const [downloadingId, setDownloadingId] = useState(null); // 🔽 loader state
 
   const userId = getUserIdFromToken();
 
@@ -20,18 +22,73 @@ const Dashboard = () => {
         );
         setApplications(res.data);
       } catch (err) {
-        console.error(err);
+        console.error("Failed to fetch applications", err);
       } finally {
         setLoading(false);
       }
     };
 
     fetchApplications();
-  }, []);
+  }, [userId]);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     navigate("/login", { replace: true });
+  };
+
+  const handlePayNow = async (grievanceId) => {
+    try {
+      const res = await axiosInstance.post(
+        "/api/v1/checkout",
+        { grievanceId },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (res.data && res.data.sessionUrl) {
+        window.location.href = res.data.sessionUrl;
+      } else {
+        alert("Unable to initiate payment. Please try again.");
+      }
+    } catch (error) {
+      console.error("Payment initiation failed", error);
+      alert("Payment initiation failed. Please try again later.");
+    }
+  };
+
+  // 🔽 Download receipt
+  const handleDownloadReceipt = async (applicationId) => {
+    try {
+      setDownloadingId(applicationId);
+
+      const response = await axiosInstance.get(
+        `/api/v1/${applicationId}/receipt`,
+        { responseType: "blob" }
+      );
+
+      const blob = new Blob([response.data], {
+        type: "application/pdf",
+      });
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Order_Receipt.pdf`;
+      document.body.appendChild(link);
+      link.click();
+
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Failed to download receipt", error);
+      alert("Failed to download receipt.");
+    } finally {
+      setDownloadingId(null);
+      setOpenMenuId(null);
+    }
   };
 
   return (
@@ -74,9 +131,57 @@ const Dashboard = () => {
             <div key={app.id} className="card">
               <div className="card-header">
                 <h3>{app.title}</h3>
-                <span className={`status ${app.status.toLowerCase()}`}>
-                  {app.status}
-                </span>
+
+                <div style={{ position: "relative" }}>
+                  <span className={`status ${app.status.toLowerCase()}`}>
+                    {app.status}
+                  </span>
+
+                  {/* 🔽 Three dots for SUBMITTED */}
+                  {app.status === "SUBMITTED" && (
+                    <span
+                      style={{
+                        marginLeft: "10px",
+                        cursor: "pointer",
+                        fontSize: "18px",
+                      }}
+                      onClick={() =>
+                        setOpenMenuId(openMenuId === app.id ? null : app.id)
+                      }
+                    >
+                      ⋮
+                    </span>
+                  )}
+
+                  {/* 🔽 Menu */}
+                  {openMenuId === app.id && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        right: 0,
+                        top: "25px",
+                        background: "#fff",
+                        border: "1px solid #ddd",
+                        padding: "6px 12px",
+                        zIndex: 10,
+                        fontSize: "14px",
+                        cursor:
+                          downloadingId === app.id
+                            ? "not-allowed"
+                            : "pointer",
+                        opacity: downloadingId === app.id ? 0.6 : 1,
+                      }}
+                      onClick={() =>
+                        downloadingId !== app.id &&
+                        handleDownloadReceipt(app.id)
+                      }
+                    >
+                      {downloadingId === app.id
+                        ? "Downloading..."
+                        : "Download Receipt"}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <p className="desc">{app.description}</p>
@@ -85,6 +190,15 @@ const Dashboard = () => {
                 Submitted on{" "}
                 {new Date(app.createdAt).toLocaleDateString("en-IN")}
               </p>
+
+              {app.status === "PAYMENT_PENDING" && (
+                <button
+                  className="btn submit-btn"
+                  onClick={() => handlePayNow(app.id)}
+                >
+                  Pay Now
+                </button>
+              )}
             </div>
           ))}
       </div>

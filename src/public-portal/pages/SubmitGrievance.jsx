@@ -72,6 +72,8 @@ const SubmitGrievance = () => {
       users: { id: userId },
     };
 
+    console.log(grievanceDetails);
+
     // ✅ Append grievanceDetails as Blob with application/json
     formData.append(
       "grievanceDetails",
