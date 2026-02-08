@@ -1,17 +1,24 @@
 // src/public-portal/pages/Login.jsx
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axiosInstance from "../../api/axiosInstance"; // use your configured instance
+import axiosInstance from "../../api/axiosInstance";
 import "../styles/Login.css";
+import { FcGoogle } from "react-icons/fc"; // Google Icon
+import { FaGithub } from "react-icons/fa"; // GitHub Icon
+
+const BACKEND_URL = "http://localhost:8080";
+
+const OAUTH_PROVIDERS = [
+  { id: "google", label: "Login with Google", icon: <FcGoogle />, bgColor: "#fff", textColor: "#000", border: "1px solid #ccc" },
+  { id: "github", label: "Login with GitHub", icon: <FaGithub />, bgColor: "#24292f", textColor: "#fff", border: "none" }
+];
 
 const Login = () => {
   const navigate = useNavigate();
-
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // ✅ Clear token on mount
   useEffect(() => {
     localStorage.removeItem("token");
   }, []);
@@ -22,10 +29,12 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (!formData.email || !formData.password) {
       setError("Email and Password are required");
       return;
     }
+
     setError("");
     setLoading(true);
 
@@ -41,6 +50,11 @@ const Login = () => {
       setLoading(false);
     }
   };
+
+  const loginWithOAuth = (provider) => {
+    window.location.href = `${BACKEND_URL}/oauth2/authorization/${provider}`;
+  };
+
   return (
     <div className="login-page">
       <div className="login-card">
@@ -88,6 +102,36 @@ const Login = () => {
             {loading ? "Logging in..." : "Login"}
           </button>
         </form>
+
+        {/* OAuth2 Buttons */}
+        <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "10px" }}>
+          {OAUTH_PROVIDERS.map((provider) => (
+            <button
+              key={provider.id}
+              type="button"
+              onClick={() => loginWithOAuth(provider.id)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "10px",
+                padding: "10px 15px",
+                fontSize: "16px",
+                fontWeight: 500,
+                borderRadius: "6px",
+                cursor: "pointer",
+                backgroundColor: provider.bgColor,
+                color: provider.textColor,
+                border: provider.border,
+                transition: "all 0.2s ease-in-out"
+              }}
+              onMouseOver={(e) => e.currentTarget.style.opacity = 0.9}
+              onMouseOut={(e) => e.currentTarget.style.opacity = 1}
+            >
+              {provider.icon} {provider.label}
+            </button>
+          ))}
+        </div>
 
         {/* Bottom Links */}
         <div className="login-links">

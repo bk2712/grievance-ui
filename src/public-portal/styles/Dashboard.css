@@ -24,7 +24,15 @@
   justify-content: center;
   padding-left: 60px;
 }
-
+.welcome-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: #ca9619e0;
+    white-space: nowrap;
+    margin-left: 70%;
+    margin-top: 0px;
+    font-style: italic;
+}
 .banner-overlay h1 {
   font-size: 32px;
   margin: 0;

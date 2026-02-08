@@ -1,19 +1,24 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../api/axiosInstance";
-import { getUserIdFromToken } from "../../utils/jwtUtils";
+import { getUserIdFromToken, getUserNameFromToken } from "../../utils/jwtUtils";
 import "../styles/Dashboard.css";
 
 const Dashboard = () => {
   const navigate = useNavigate();
+
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [openMenuId, setOpenMenuId] = useState(null);      // 🔽 menu state
-  const [downloadingId, setDownloadingId] = useState(null); // 🔽 loader state
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const [downloadingId, setDownloadingId] = useState(null);
+  const [userName, setUserName] = useState("");
 
   const userId = getUserIdFromToken();
 
   useEffect(() => {
+    const name = getUserNameFromToken();
+    if (name) setUserName(name);
+
     const fetchApplications = async () => {
       try {
         const res = await axiosInstance.get(
@@ -28,8 +33,12 @@ const Dashboard = () => {
       }
     };
 
-    fetchApplications();
-  }, [userId]);
+    if (userId) {
+      fetchApplications();
+    } else {
+      navigate("/login", { replace: true });
+    }
+  }, [userId, navigate]);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -59,7 +68,6 @@ const Dashboard = () => {
     }
   };
 
-  // 🔽 Download receipt
   const handleDownloadReceipt = async (applicationId) => {
     try {
       setDownloadingId(applicationId);
@@ -76,7 +84,7 @@ const Dashboard = () => {
 
       const link = document.createElement("a");
       link.href = url;
-      link.download = `Order_Receipt.pdf`;
+      link.download = "Order_Receipt.pdf";
       document.body.appendChild(link);
       link.click();
 
@@ -95,9 +103,15 @@ const Dashboard = () => {
     <div className="dashboard-page">
       {/* Banner */}
       <div className="banner">
-        <div className="banner-overlay">
-          <h1>Citizen Grievance Portal</h1>
-          <p>Your voice matters. Track and manage your grievances.</p>
+        <div className="banner-overlay banner-flex">
+          <div>
+            <h1>Citizen Grievance Portal</h1>
+            <p>Your voice matters. Track and manage your grievances.</p>
+          </div>
+
+          <div className="welcome-text">
+            Welcome Back{userName ? ` : ${userName}` : ""}
+          </div>
         </div>
       </div>
 
@@ -137,7 +151,6 @@ const Dashboard = () => {
                     {app.status}
                   </span>
 
-                  {/* 🔽 Three dots for SUBMITTED */}
                   {app.status === "SUBMITTED" && (
                     <span
                       style={{
@@ -153,7 +166,6 @@ const Dashboard = () => {
                     </span>
                   )}
 
-                  {/* 🔽 Menu */}
                   {openMenuId === app.id && (
                     <div
                       style={{
