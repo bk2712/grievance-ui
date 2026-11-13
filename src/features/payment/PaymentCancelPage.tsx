@@ -1,3 +1,4 @@
+import { type ReactElement } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { XCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,7 +8,7 @@ import { Button } from '@/components/ui/button';
  * Landing page when the user clicks "Cancel" on the Stripe-hosted checkout.
  * Stripe sends the browser to /payment/cancel?gid=<grievanceId>.
  */
-export default function PaymentCancelPage(): JSX.Element {
+export default function PaymentCancelPage(): ReactElement {
   const [params] = useSearchParams();
   const grievanceId = params.get('gid') ?? '';
 

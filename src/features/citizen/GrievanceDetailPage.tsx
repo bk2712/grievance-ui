@@ -288,7 +288,7 @@ export default function CitizenGrievanceDetailPage(): JSX.Element {
                 Processing fee
               </CardTitle>
               <CardDescription>
-                A one-time ₹10 fee is required to officially file this grievance.
+                A one-time ₹100 fee is required to officially file this grievance.
               </CardDescription>
             </CardHeader>
             <CardContent>

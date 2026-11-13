@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Download, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,7 +13,7 @@ import { paymentApi } from '@/lib/api';
  * be written asynchronously from the webhook — the status may not be true on
  * the very first call.
  */
-export default function PaymentSuccessPage(): JSX.Element {
+export default function PaymentSuccessPage(): ReactElement {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const grievanceId = params.get('gid') ?? '';
