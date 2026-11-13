@@ -29,6 +29,9 @@ const CitizenSubmit = lazy(() => import('@/features/citizen/SubmitGrievancePage'
 const CitizenDetail = lazy(() => import('@/features/citizen/GrievanceDetailPage'));
 const CitizenProfile = lazy(() => import('@/features/citizen/ProfilePage'));
 
+const PaymentSuccess = lazy(() => import('@/features/payment/PaymentSuccessPage'));
+const PaymentCancel = lazy(() => import('@/features/payment/PaymentCancelPage'));
+
 const OfficerDashboard = lazy(() => import('@/features/officer/DashboardPage'));
 const OfficerQueue = lazy(() => import('@/features/officer/QueuePage'));
 const OfficerDetail = lazy(() => import('@/features/officer/GrievanceDetailPage'));
@@ -99,6 +102,10 @@ const citizenRoutes: RouteObject[] = [
   { path: '/verify-otp', element: withSuspense(<VerifyOtpPage />) },
   { path: '/reset-password', element: withSuspense(<ResetPasswordPage />) },
   { path: '/oauth2/success', element: withSuspense(<OAuthSuccessPage />) },
+  // Payment return pages — public (Stripe may return with no cookies/headers).
+  // The pages themselves still call authenticated endpoints via axios.
+  { path: '/payment/success', element: withSuspense(<PaymentSuccess />) },
+  { path: '/payment/cancel', element: withSuspense(<PaymentCancel />) },
   {
     element: <ProtectedRoute allow={['CITIZEN']} />,
     children: [

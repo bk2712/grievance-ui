@@ -6,7 +6,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   ArrowLeft,
   Building2,
+  CheckCircle2,
   Clock,
+  CreditCard,
+  Download,
   Loader2,
   MessageSquare,
   Paperclip,
@@ -37,7 +40,7 @@ import { StatusBadge } from '@/components/data/StatusBadge';
 import { PriorityBadge } from '@/components/data/PriorityBadge';
 import { AiSuggestionCard } from '@/components/data/AiSuggestionCard';
 import { EmptyState } from '@/components/data/EmptyState';
-import { grievanceApi } from '@/lib/api';
+import { grievanceApi, paymentApi } from '@/lib/api';
 import { formatDateTime, formatRelative } from '@/lib/dates';
 import { humanizeStatus } from '@/lib/statusMachine';
 import { useLiveNotifications } from '@/hooks/useLiveNotifications';
@@ -64,6 +67,46 @@ export default function CitizenGrievanceDetailPage(): JSX.Element {
     queryFn: () => grievanceApi.listRemarks(id),
     enabled: !!id,
   });
+  const paymentQuery = useQuery({
+    queryKey: ['grievance', id, 'payment-status'],
+    queryFn: () => paymentApi.getPaymentStatus(id),
+    enabled: !!id,
+  });
+
+  const startCheckout = useMutation({
+    mutationFn: () => paymentApi.initiateCheckout(id),
+    onSuccess: (resp) => {
+      // Full page redirect to Stripe's hosted checkout. User returns to /payment/success or /cancel.
+      window.location.href = resp.sessionUrl;
+    },
+    onError: (err) => {
+      toast({
+        title: 'Could not start payment',
+        description: err instanceof Error ? err.message : 'Unknown error',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const downloadReceipt = async () => {
+    try {
+      const blob = await paymentApi.downloadReceipt(id);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `receipt-${id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      toast({
+        title: 'Could not download receipt',
+        description: err instanceof Error ? err.message : 'Unknown error',
+        variant: 'destructive',
+      });
+    }
+  };
 
   // Live refresh: invalidate on any notification referencing this grievance.
   useLiveNotifications({
@@ -237,6 +280,46 @@ export default function CitizenGrievanceDetailPage(): JSX.Element {
             confidence={g.aiConfidence}
             analyzedAt={g.aiAnalyzedAt}
           />
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <CreditCard className="h-4 w-4" aria-hidden />
+                Processing fee
+              </CardTitle>
+              <CardDescription>
+                A one-time ₹10 fee is required to officially file this grievance.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {paymentQuery.isPending ? (
+                <Skeleton className="h-9 w-32" />
+              ) : paymentQuery.data?.paid ? (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden />
+                    Paid — receipt is available below
+                  </div>
+                  <Button variant="outline" size="sm" onClick={downloadReceipt}>
+                    <Download className="mr-2 h-4 w-4" aria-hidden />
+                    Download receipt (PDF)
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  onClick={() => startCheckout.mutate()}
+                  disabled={startCheckout.isPending}
+                >
+                  {startCheckout.isPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
+                  ) : (
+                    <CreditCard className="mr-2 h-4 w-4" aria-hidden />
+                  )}
+                  Pay now
+                </Button>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
         {/* RIGHT: timeline + remarks */}

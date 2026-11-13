@@ -356,4 +356,38 @@ export const departmentApi = {
     Promise.reject(new Error('departmentApi.update not implemented')),
 };
 
+// =====================================================================
+//  PAYMENT  —  Stripe Checkout + receipt
+// =====================================================================
+export interface StripeCheckoutResponse {
+  status: string;
+  message: string;
+  sessionId: string;
+  sessionUrl: string;
+}
+
+export interface PaymentStatus {
+  paid: boolean;
+  grievanceId: string;
+}
+
+export const paymentApi = {
+  /** Create a Stripe Checkout session for this grievance, returning the hosted URL to redirect to. */
+  initiateCheckout: (grievanceId: string) =>
+    post<StripeCheckoutResponse, { grievanceId: string }>('/api/v1/checkout', { grievanceId }),
+
+  /** Has this grievance been paid? Used to pick between "Pay now" and "Download receipt" on the detail page. */
+  getPaymentStatus: (grievanceId: string) =>
+    get<PaymentStatus>(`/api/v1/grievance/${grievanceId}/payment-status`),
+
+  /**
+   * Download the JasperReports PDF receipt as a Blob the browser can save.
+   * Caller is responsible for creating an object URL and triggering the download.
+   */
+  downloadReceipt: async (grievanceId: string): Promise<Blob> => {
+    const res = await api.get(`/api/v1/${grievanceId}/receipt`, { responseType: 'blob' });
+    return res.data as Blob;
+  },
+};
+
 export default api;
